@@ -56,6 +56,7 @@
   },
   "scripts": {
     "build": "tsdown && node scripts/copy-styles.mjs",
+    "build:playground": "vite build playground --base=./ --outDir ../dist-playground --emptyOutDir",
     "dev": "vite playground",
     "test": "vitest run",
     "test:watch": "vitest",
