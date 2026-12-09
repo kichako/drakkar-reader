@@ -1,0 +1,311 @@
+/*
+ * @kichako/drakkar-reader — optional styles. Without this file every part still works, just unstyled.
+ * Everything lives in the `drakkar-reader` cascade layer, so any unlayered CSS of the app (and utilities placed in a later layer)
+ * wins without extra specificity. Customize through the variables on .dr-reader (or override the .dr-* classes). State is exposed as data-* attributes.
+ */
+@layer drakkar-reader {
+  .dr-reader {
+    --dr-bg: #ffffff;
+    --dr-fg: #1a1b25;
+    --dr-muted: color-mix(in srgb, var(--dr-fg) 60%, transparent);
+    --dr-accent: #005578;
+    /* Text on an accent fill, and the accent when used as text or outline (lightened in dark mode for legibility). */
+    --dr-on-accent: #ffffff;
+    --dr-accent-text: var(--dr-accent);
+    --dr-surface: color-mix(in srgb, var(--dr-bg) 94%, var(--dr-fg));
+    --dr-line: color-mix(in srgb, var(--dr-fg) 14%, transparent);
+    --dr-radius: 14px;
+    --dr-font: inherit;
+    --dr-bar-height: 4.5rem;
+    --dr-page-width: 720px;
+    --dr-page-gap: 10px;
+    --dr-target: 44px;
+
+    color-scheme: light;
+    position: relative;
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    background: var(--dr-bg);
+    color: var(--dr-fg);
+    font-family: var(--dr-font);
+  }
+
+  /* Dark background: ink background, white text; the accent stays as is for fills and is lightened for text. */
+  .dr-reader[data-theme="dark"] {
+    --dr-bg: #1a1b25;
+    --dr-fg: #ffffff;
+    --dr-accent-text: color-mix(in srgb, var(--dr-accent) 45%, #ffffff);
+    color-scheme: dark;
+  }
+
+  @media print {
+    .dr-reader { display: none; }
+  }
+
+  .dr-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Buttons */
+  .dr-icon-button,
+  .dr-button,
+  .dr-zoom-level {
+    display: inline-flex;
+    min-width: var(--dr-target);
+    min-height: var(--dr-target);
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .dr-icon-button { font-size: 1.4rem; }
+  .dr-icon-button:hover:not(:disabled),
+  .dr-zoom-level:hover { color: var(--dr-accent-text); }
+  .dr-icon-button:disabled { opacity: 0.3; cursor: default; }
+  .dr-icon-button:focus-visible,
+  .dr-button:focus-visible,
+  .dr-zoom-level:focus-visible,
+  .dr-link:focus-visible {
+    outline: 2px solid var(--dr-accent-text);
+    outline-offset: 2px;
+  }
+  .dr-button {
+    padding: 0 1.2em;
+    border-radius: var(--dr-radius);
+    background: var(--dr-accent);
+    color: var(--dr-on-accent);
+    font-weight: 600;
+  }
+  .dr-link { color: inherit; }
+
+  /* Progress */
+  .dr-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    display: block;
+    width: 100%;
+    height: 3px;
+    border: 0;
+    background: transparent;
+    color: var(--dr-accent);
+    appearance: none;
+  }
+  .dr-progress::-webkit-progress-bar { background: transparent; }
+  .dr-progress::-webkit-progress-value { background: var(--dr-accent); }
+  .dr-progress::-moz-progress-bar { background: var(--dr-accent); }
+
+  /* Pages */
+  .dr-page {
+    position: relative;
+    width: 100%;
+    background: color-mix(in srgb, var(--dr-fg) 5%, transparent);
+  }
+  .dr-page-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+  }
+  .dr-shield {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .dr-page-failed {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 1rem;
+    background: var(--dr-surface);
+    text-align: center;
+  }
+
+  /* Scroll mode */
+  .dr-scroll {
+    display: flex;
+    width: 100%;
+    max-width: var(--dr-page-width);
+    flex-direction: column;
+    gap: var(--dr-page-gap);
+    margin: 0 auto;
+    padding: var(--dr-page-gap) 0 calc(var(--dr-bar-height) + 2rem);
+  }
+
+  /* Paged mode */
+  .dr-paged {
+    position: relative;
+    display: flex;
+    height: calc(100dvh - var(--dr-bar-height));
+    width: 100%;
+    overflow: hidden;
+    outline: none;
+  }
+  .dr-paged[data-zoomed] { overflow: auto; overscroll-behavior: contain; cursor: grab; }
+  .dr-paged[data-zoomed]:active { cursor: grabbing; }
+  .dr-paged[data-end] { overflow-y: auto; }
+  /* Outline (not shadow): Windows high contrast mode removes shadows and the focus ring would disappear. */
+  .dr-paged:focus-visible { outline: 2px solid var(--dr-accent-text); outline-offset: -2px; }
+  .dr-paged-content {
+    display: flex;
+    margin: auto;
+    align-items: center;
+    justify-content: center;
+    animation: dr-fade 150ms ease-out;
+  }
+  .dr-paged[data-end] .dr-paged-content { position: relative; z-index: 1; width: 100%; }
+  .dr-tap-zone {
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+    border: 0;
+    background: none;
+    outline: none;
+  }
+  .dr-tap-zone[data-side="right"] { right: 0; cursor: e-resize; }
+  .dr-tap-zone[data-side="left"] { left: 0; cursor: w-resize; }
+  .dr-tap-zone[data-end] { width: 3rem; }
+  /* Manga (right to left): in double-page layout the first page of the pair goes on the right. (The progress bar fills from the right
+     through its `dir` attribute.) */
+  .dr-paged-content[data-rtl] { flex-direction: row-reverse; }
+
+  @keyframes dr-fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dr-paged-content { animation: none; }
+    .dr-bar, .dr-floating { transition: none; }
+  }
+
+  /* Bar */
+  .dr-bar {
+    position: fixed;
+    inset-inline: 0;
+    z-index: 30;
+    display: flex;
+    height: var(--dr-bar-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0 0.75rem;
+    background: color-mix(in srgb, var(--dr-bg) 95%, transparent);
+    backdrop-filter: blur(6px);
+    transition: transform 200ms ease;
+  }
+  /* Notched phones: the bars grow into the safe area instead of sitting under the home indicator or the notch. */
+  .dr-bar[data-position="bottom"] { bottom: 0; height: calc(var(--dr-bar-height) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--dr-line); }
+  /* With the bar on top, content starts below it. */
+  .dr-reader:has(> .dr-bar[data-position="top"]) { padding-top: var(--dr-bar-height); }
+  .dr-reader:has(> .dr-bar[data-position="top"]) .dr-floating { bottom: 0.75rem; }
+  .dr-bar[data-position="top"] { top: 0; height: calc(var(--dr-bar-height) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--dr-line); }
+  .dr-bar[data-position="bottom"][data-hidden] { transform: translateY(100%); }
+  .dr-bar[data-position="top"][data-hidden] { transform: translateY(-100%); }
+  .dr-bar-start,
+  .dr-bar-end { display: flex; min-width: 0; align-items: center; gap: 0.5rem; }
+
+  /* Floating controls */
+  .dr-floating {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--dr-bar-height) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--dr-fg) 88%, transparent);
+    color: var(--dr-bg);
+    font-variant-numeric: tabular-nums;
+    transform: translateX(-50%);
+    transition: opacity 200ms ease;
+  }
+  .dr-floating[data-hidden] { opacity: 0; }
+  .dr-counter { padding: 0 0.5rem; font-weight: 600; white-space: nowrap; }
+  .dr-zoom { display: flex; align-items: center; border-left: 1px solid color-mix(in srgb, var(--dr-bg) 30%, transparent); }
+  .dr-zoom-level { min-width: 4.2em; font-variant-numeric: tabular-nums; }
+
+  /* Settings */
+  .dr-settings { position: relative; }
+  .dr-settings-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    z-index: 50;
+    display: flex;
+    width: min(18rem, calc(100vw - 1.5rem));
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--dr-line);
+    border-radius: var(--dr-radius);
+    background: var(--dr-bg);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--dr-fg) 18%, transparent);
+  }
+  .dr-settings-close { align-self: flex-end; margin: -0.5rem -0.5rem -1rem 0; font-size: 1.1rem; }
+  .dr-bar[data-position="top"] .dr-settings-panel { top: calc(100% + 0.5rem); bottom: auto; }
+  .dr-options { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
+  .dr-options legend { width: 100%; margin-bottom: 0.4rem; color: var(--dr-muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+  .dr-options label {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    padding: 0 0.9rem;
+    border: 1px solid var(--dr-line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .dr-options label[data-checked] { border-color: var(--dr-accent); background: var(--dr-accent); color: var(--dr-on-accent); }
+  .dr-options input { position: absolute; opacity: 0; pointer-events: none; }
+  /* Keyboard shortcuts: mouse or trackpad only (touch screens have no keyboard). */
+  .dr-shortcuts { display: none; flex-direction: column; gap: 0.5rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--dr-line); font-size: 0.875rem; color: var(--dr-muted); }
+  @media (hover: hover) and (pointer: fine) {
+    .dr-shortcuts { display: flex; }
+  }
+  .dr-shortcuts dt { color: var(--dr-muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+  .dr-shortcuts dd { display: flex; margin: 0; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .dr-shortcuts dd > span:last-child { display: flex; gap: 0.25rem; }
+  .dr-key {
+    display: inline-flex;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.35rem;
+    border: 1px solid var(--dr-line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    color: var(--dr-fg);
+    font: inherit;
+    font-size: 0.8rem;
+  }
+  .dr-options label:has(input:focus-visible) { outline: 2px solid var(--dr-accent-text); outline-offset: 2px; }
+
+  /* High contrast (forced colors): theme colors are replaced by system colors, so anything otherwise distinguished only by color
+     (the selected option, the progress fill) uses explicit system colors. */
+  @media (forced-colors: active) {
+    .dr-options label[data-checked] { background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none; }
+    .dr-progress { forced-color-adjust: none; }
+    .dr-progress::-webkit-progress-value { background: Highlight; }
+    .dr-progress::-moz-progress-bar { background: Highlight; }
+    .dr-floating { border: 1px solid CanvasText; }
+  }
+}

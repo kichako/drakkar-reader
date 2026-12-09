@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - rolldown-plugin-dts@0.30.5
+  - tsdown@0.23.9
